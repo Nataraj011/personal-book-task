@@ -7,22 +7,22 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.WebApplicationContext;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
 class BookControllerTests {
+
     @Autowired
     private MockMvc mockMvc;
-    @Autowired
-    private WebApplicationContext context;
+
     @Autowired
     private BookRepository bookRepository;
 
@@ -36,8 +36,19 @@ class BookControllerTests {
     @Test
     void testGetAllBooks() throws Exception {
         mockMvc.perform(get("/books"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].title").value("Spring in Action"))
-            .andExpect(jsonPath("$[1].title").value("Effective Java"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Spring in Action"))
+                .andExpect(jsonPath("$[1].title").value("Effective Java"));
+    }
+
+
+    @Test
+    void testAddBookFromGoogle_RealApi() throws Exception {
+        mockMvc.perform(post("/books/zyTCAlFPjgYC")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title").exists())
+                .andExpect(jsonPath("$.author").exists())
+                .andExpect(jsonPath("$.id").value("zyTCAlFPjgYC"));
     }
 }
